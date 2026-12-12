@@ -5,21 +5,22 @@ using System.Windows;
 using Ascon.Pilot.SDK;
 using Ascon.Pilot.SDK.Menu;
 using Reports.Infrastructure;
+using PilotOpenTools.Menu;
 using Reports.Manager;
 
 namespace Reports.Pilot
 {
     /// <summary>
-    /// Меню «PilotReport» в главном меню Pilot (рядом с «Сервис»), выпадающее, как у других модулей:
-    /// пункт открывает окно с деревом отчётов, загрузкой .repx с диска, сравнением/обновлением из веток GitLab
-    /// и отправкой в dev или main. Видят его администраторы Pilot и люди, выбранные в общих настройках
+    /// Пункт «PilotReport» в общей выпадающей кнопке «PilotOpenTools» главного меню Pilot (её делят все расширения PilotOpenTools,
+    /// см. <see cref="OpenToolsMenu"/>): открывает окно с деревом отчётов, загрузкой .repx с диска, сравнением/обновлением
+    /// из веток GitLab и отправкой в dev или main. Видят его администраторы Pilot и люди, выбранные в общих настройках
     /// «PilotOpenTools отчёты (GitLab)».
     /// </summary>
     [Export(typeof(IMenu<MainViewContext>))]
     public sealed class MainMenu : IMenu<MainViewContext>
     {
-        private const string RootItem = "Reports_PilotReport";
-        private const string OpenItem = "Reports_LoadReport";
+        private const string ItemId = "Reports";
+        private static readonly string OpenItem = OpenToolsMenu.ItemName(OpenToolsMenu.RankReports, ItemId);
         public const string Title = "PilotReport";
 
         private readonly IObjectsRepository _repository;
@@ -33,10 +34,10 @@ namespace Reports.Pilot
 
         public void Build(IMenuBuilder builder, MainViewContext context)
         {
-            if (builder.ItemNames.Contains(RootItem) || !Allowed())
+            if (!Allowed())
                 return;
-            var submenu = builder.AddItem(RootItem, builder.Count).WithHeader(Title).WithSubmenu();
-            submenu.AddItem(OpenItem, 0).WithHeader("Отчёты: загрузка, сравнение, отправка в GitLab…");
+            // Если пункт уже есть (меню строится повторно), AddItem ничего не добавит.
+            OpenToolsMenu.AddItem(builder, OpenToolsMenu.RankReports, ItemId, "PilotReport: отчёты и GitLab…", OpenToolsIcons.Reports);
         }
 
         public void OnMenuItemClick(string name, MainViewContext context)
