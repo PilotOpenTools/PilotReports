@@ -5,6 +5,8 @@ obj/
 tests/**/bin/
 tests/**/obj/
 TestResults/
+coverage/
+.tools/
 __pycache__/
 nuget.local.config
 # сборки клиента Pilot (проприетарные): см. lib/README.md
