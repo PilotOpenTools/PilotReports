@@ -46,4 +46,18 @@ jobs:
 
       # Интеграционный тест со службой статистики без REPORTS_IT_URL пропускается
       - name: Test
-        run: dotnet test Reports.sln -c Release --no-build --nologo
+        run: dotnet test Reports.sln -c Release --no-build --nologo --collect:"XPlat Code Coverage" --results-directory TestResults
+
+      - name: Coverage report
+        shell: pwsh
+        run: |
+          dotnet tool install dotnet-reportgenerator-globaltool --version 5.6.3 --tool-path ./.tools
+          ./.tools/reportgenerator.exe "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:coverage" "-reporttypes:HtmlInline;Cobertura;TextSummary"
+          if (-not (Test-Path coverage/Summary.txt) -or (Get-Item coverage/Summary.txt).Length -eq 0) { throw "Coverage summary is empty" }
+          Get-Content coverage/Summary.txt | Add-Content $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-report
+          path: coverage/
+          if-no-files-found: error
